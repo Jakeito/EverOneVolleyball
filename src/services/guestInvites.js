@@ -96,6 +96,20 @@ function cancelGuestsBySourceMessage(sourceMessageId) {
   return rows.map(cancelGuestRow);
 }
 
+/** Admin removal of a single guest entry by id; records who removed it. */
+function removeGuestById(id, resolverId) {
+  const now = new Date().toISOString();
+  db.prepare("UPDATE guest_invites SET status = 'cancelled', resolved_at = ?, resolved_by = ? WHERE id = ?").run(
+    now,
+    resolverId,
+    id
+  );
+}
+
+function getGuestById(id) {
+  return db.prepare('SELECT * FROM guest_invites WHERE id = ?').get(id);
+}
+
 function countPendingForRequest(pendingRequestId) {
   return db
     .prepare(`SELECT COUNT(*) AS c FROM guest_invites WHERE pending_request_id = ? AND status = 'pending'`)
@@ -125,6 +139,8 @@ module.exports = {
   getGuestsForPendingRequest,
   resolvePendingRequest,
   cancelGuestByName,
+  removeGuestById,
+  getGuestById,
   cancelGuestsBySourceMessage,
   countPendingForRequest,
   markPendingRequestCancelled,

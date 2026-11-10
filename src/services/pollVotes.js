@@ -28,4 +28,12 @@ function getVotesForCycle(pollCycleId, answerText) {
     .all(pollCycleId, answerText);
 }
 
-module.exports = { upsertVote, removeVote, getVotesForCycle };
+function getVoteById(id) {
+  return db.prepare('SELECT * FROM poll_votes WHERE id = ?').get(id);
+}
+
+function deleteVoteById(id) {
+  db.prepare('DELETE FROM poll_votes WHERE id = ?').run(id);
+}
+
+module.exports = { upsertVote, removeVote, getVotesForCycle, getVoteById, deleteVoteById };

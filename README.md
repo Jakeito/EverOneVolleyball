@@ -28,6 +28,14 @@ default, then waitlist) every Wednesday or on demand.
   fresh. Its votes/guest data are kept in the database but excluded from
   `/generatelist`'s fallback lookup — they're never reported on, as if the
   poll never happened.
+- **`/previewlist`** — privately (ephemeral) shows the current roster without
+  ending the poll or posting to the channel. Same lookup as `/generatelist`.
+- **`/removefromlist name:<…>`** (admin-only) — removes a member or approved
+  guest from the open poll's list. The `name` option autocompletes from the
+  current list; typing a partial name also works if it matches exactly one
+  entry. Removing a member deletes their stored vote (their Discord poll vote
+  is unchanged, and voting again re-adds them). Removed guests are marked
+  cancelled.
 - **Chat parsing** (in the configured channel only, while a poll is open):
   - `+alex +chris`, `+Brad & Justin`, `+1 abigail bro`, `+aaron n +jack`,
     etc. — adds guests. First 2 active (approved/pending) guests per member
@@ -114,7 +122,8 @@ TIMEZONE=America/Los_Angeles
 
 ```bash
 npm install
-npm run deploy-commands   # registers all poll commands, /generatelist, /cancelpoll
+npm run deploy-commands   # registers all poll commands, /generatelist, /cancelpoll,
+                          # /previewlist, /removefromlist
 npm start
 ```
 
