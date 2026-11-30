@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const config = require('../config');
+const { isAdmin } = require('../services/permissions');
 const { getCurrentOpenCycle, getMostRecentCycle } = require('../services/pollCycle');
 const { buildRoster, formatRosterMessage } = require('../services/rosterBuilder');
 
@@ -14,6 +15,11 @@ module.exports = {
         content: `This command can only be used in <#${config.channelId}>.`,
         ephemeral: true,
       });
+      return;
+    }
+
+    if (!isAdmin(interaction.member)) {
+      await interaction.reply({ content: 'Only admins can preview the list.', ephemeral: true });
       return;
     }
 

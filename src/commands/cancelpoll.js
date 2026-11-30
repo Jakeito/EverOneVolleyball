@@ -20,7 +20,7 @@ module.exports = {
 
     if (!isAdmin(interaction.member)) {
       await interaction.reply({
-        content: 'Only admins (Manage Messages permission or the configured admin role) can cancel a poll.',
+        content: 'Only admins can cancel a poll.',
         ephemeral: true,
       });
       return;

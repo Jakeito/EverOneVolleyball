@@ -66,7 +66,7 @@ module.exports = {
 
     if (!isAdmin(interaction.member)) {
       await interaction.reply({
-        content: 'Only admins (Manage Messages permission or the configured admin role) can remove people from the list.',
+        content: 'Only admins can remove people from the list.',
         ephemeral: true,
       });
       return;

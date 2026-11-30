@@ -15,6 +15,6 @@ module.exports = {
   channelId: required('VOLLEYBALL_CHANNEL_ID'),
   adminRoleId: process.env.ADMIN_ROLE_ID || null,
   rosterCap: parseInt(process.env.ROSTER_CAP || '30', 10),
-  generateListCron: process.env.GENERATE_LIST_CRON || '0 18 * * 3',
+  generateListCron: process.env.GENERATE_LIST_CRON || '0 0 * * 4',
   timezone: process.env.TIMEZONE || 'America/Los_Angeles',
 };

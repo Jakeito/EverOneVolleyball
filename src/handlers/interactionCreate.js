@@ -39,7 +39,7 @@ function register(client) {
 
       if (!isAdmin(interaction.member)) {
         await interaction.reply({
-          content: 'Only admins (Manage Messages permission or the configured admin role) can resolve guest requests.',
+          content: 'Only admins can resolve guest requests.',
           ephemeral: true,
         });
         return;

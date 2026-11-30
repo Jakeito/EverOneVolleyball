@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PollLayoutType } = require('discord.js');
 const config = require('../config');
+const { isAdmin } = require('./permissions');
 const {
   nextThursday,
   formatShortDate,
@@ -34,6 +35,11 @@ function createSportPollCommand({ key, label, commandName }) {
           content: `This command can only be used in <#${config.channelId}>.`,
           ephemeral: true,
         });
+        return;
+      }
+
+      if (!isAdmin(interaction.member)) {
+        await interaction.reply({ content: 'Only admins can start a poll.', ephemeral: true });
         return;
       }
 

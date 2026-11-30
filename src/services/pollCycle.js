@@ -21,9 +21,12 @@ function formatShortDate(date) {
   return `${date.getMonth() + 1}/${date.getDate()}`;
 }
 
-/** Whole hours from `from` until `eventDate` (Thursday midnight), clamped to Discord's poll limits. */
+/**
+ * Whole hours from `from` until `eventDate` (Thursday midnight), clamped to Discord's poll limits.
+ * Rounds up so Discord never expires the poll early; the scheduled job ends it at midnight.
+ */
 function hoursUntilEventMidnight(eventDate, from = new Date()) {
-  const rawHours = Math.floor((eventDate.getTime() - from.getTime()) / (60 * 60 * 1000));
+  const rawHours = Math.ceil((eventDate.getTime() - from.getTime()) / (60 * 60 * 1000));
   return Math.min(MAX_POLL_DURATION_HOURS, Math.max(MIN_POLL_DURATION_HOURS, rawHours));
 }
 

@@ -4,9 +4,15 @@ Discord bot for the church sports groups (volleyball, basketball,
 pickleball/badminton, soccer). Posts a Thursday RSVP poll, lets members
 `+name` up to 2 guests each in chat, routes anything over that limit to
 admins for approval, and posts a prioritized roster (capped at 30 by
-default, then waitlist) every Wednesday or on demand.
+default, then waitlist) every Wednesday night (Thursday 12:00 AM) or on demand.
 
 ## How it works
+
+**Who can run what:** starting and cancelling polls, `/previewlist`,
+`/generatelist`, `/removefromlist` and approving/rejecting extra guests are
+admin-only. Admin means holding the `ADMIN_ROLE_ID` role; if that's blank, it
+means having the Manage Messages permission. Voting and `+name`/`-name` are
+open to everyone.
 
 - **`/volleyballpoll`**, **`/basketballpoll`**, **`/pickleballpoll`**
   (covers both pickleball and badminton), **`/soccerpoll`** — each posts a
@@ -44,7 +50,7 @@ default, then waitlist) every Wednesday or on demand.
     approval request with Approve/Reject buttons, pinging the admin role.
   - `-chris` — cancels a guest you added (➖ reaction + confirmation reply).
     Deleting your message cancels every guest it added too.
-- **`/generatelist`** (or automatically every Wednesday) — works the same
+- **`/generatelist`** (or automatically at Thursday 12:00 AM, if a poll is open) — works the same
   regardless of which sport is active. Posts the roster for whichever poll
   cycle is relevant (see below), then ends that poll and closes the cycle:
   members who voted Yes (in vote order), then approved guests (in request
@@ -61,7 +67,7 @@ poll cycle is currently open in the database — that tagging is what
 
 - While a poll is open, `/generatelist` reports on *that* cycle.
 - If no poll is currently open (it was already closed by a previous
-  `/generatelist` run or the Wednesday cron), it falls back to the most
+  `/generatelist` run or the scheduled job), a manual run falls back to the most
   recently created cycle that wasn't cancelled — i.e. "the last poll that
   actually ran" — so you can re-post or review the latest roster on demand.
 - A poll cancelled with `/cancelpoll` is never picked up by that fallback.
@@ -95,9 +101,9 @@ can't recover messages it missed while it was down.
    sports channel (all four sport polls run in this one channel): enable
    Developer Mode in Discord (User Settings → Advanced), then right-click
    the server/channel → **Copy ID**.
-7. (Optional) If you want a specific role — rather than just "Manage
-   Messages" permission — to approve/reject guest requests, copy that role's
-   ID for `ADMIN_ROLE_ID`.
+7. (Recommended) To limit admin actions to a specific role, copy that role's
+   ID (Server Settings → Roles → right-click the role → **Copy Role ID**) for
+   `ADMIN_ROLE_ID`.
 
 ## 2. Configure the bot
 
@@ -112,9 +118,9 @@ DISCORD_TOKEN=...
 DISCORD_CLIENT_ID=...
 DISCORD_GUILD_ID=...
 VOLLEYBALL_CHANNEL_ID=...
-ADMIN_ROLE_ID=            # optional
+ADMIN_ROLE_ID=            # recommended; blank = Manage Messages
 ROSTER_CAP=30
-GENERATE_LIST_CRON=0 18 * * 3   # Wed 6pm server-local time
+GENERATE_LIST_CRON=0 0 * * 4    # Thu 12am in TIMEZONE
 TIMEZONE=America/Los_Angeles
 ```
 
@@ -217,7 +223,7 @@ sudo systemctl restart volleyball-bot
   guest token in it.
 - Only one poll cycle is open at a time, shared across all four sports;
   `/generatelist` closes the current cycle when it posts the roster
-  (manually or via the Wednesday cron), so the next poll command is ready to
+  (manually or via the scheduled job), so the next poll command is ready to
   start a new cycle.
 - "Yes, but watching" voters are listed separately at the bottom of the
   roster and don't count toward the roster cap.
